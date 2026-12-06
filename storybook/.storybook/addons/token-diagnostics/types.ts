@@ -97,6 +97,7 @@ export interface MatchedHardcodedEntry extends HardcodedFinding {
   key: string;
   baseSelector: string;
   matchedElementCount: number;
+  scope: 'primary' | 'composed';
 }
 
 export interface SelectedElementInfo {
@@ -110,6 +111,8 @@ export interface SelectedElementInfo {
 export interface DiagnosticsSnapshot {
   storyId: string;
   components: string[];
+  primaryComponents: string[];
+  composedComponents: string[];
   activeTokens: ActiveTokenEntry[];
   dormantTokens: DormantTokenEntry[];
   hardcodedRules: MatchedHardcodedEntry[];

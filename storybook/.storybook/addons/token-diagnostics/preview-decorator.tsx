@@ -77,14 +77,8 @@ function describeElement(el: Element): string {
   return `${tag}${id}${classes}`;
 }
 
-function isWarningDiagnostic(diag: string): boolean {
-  return (
-    diag === 'unused'
-    || diag === 'no-direct-usage'
-    || diag.startsWith('variant-only:')
-    || diag.startsWith('shared-across-states:')
-    || diag.startsWith('cross-variant:')
-  );
+function isActionableTokenDiagnostic(diag: string): boolean {
+  return diag === 'unused' || diag === 'no-direct-usage';
 }
 
 function resolveTargetComponents(
@@ -262,6 +256,7 @@ function buildDiagnosticsSnapshot({
   dormantTokens.sort((a, b) => a.token.path.localeCompare(b.token.path));
 
   // Hardcoded SCSS rules across primary + inherited + composed components
+  const primarySet = new Set(primaryKeys.map((k) => k.toLowerCase()));
   const relevantHardcodedComponents = Array.from(
     new Set([...primaryKeys, ...Array.from(inheritedMap.keys()), ...composedKeys]),
   );
@@ -281,6 +276,7 @@ function buildDiagnosticsSnapshot({
       key,
       baseSelector,
       matchedElementCount,
+      scope: primarySet.has(item.component.toLowerCase()) ? 'primary' : 'composed',
     });
   };
 
@@ -314,13 +310,16 @@ function buildDiagnosticsSnapshot({
     ...activeTokens.filter((t) => t.relation !== 'dom-matched').map((t) => t.token),
     ...dormantTokens.map((t) => t.token),
   ];
-  const tokenWarningCount = componentTokensForWarnings.filter(
-    (t) => (t.diagnostics || []).some(isWarningDiagnostic),
+  const actionableTokenCount = componentTokensForWarnings.filter(
+    (t) => (t.diagnostics || []).some(isActionableTokenDiagnostic),
   ).length;
+  const primaryHardcodedCount = hardcodedRules.filter((h) => h.scope === 'primary').length;
 
   const snapshot: DiagnosticsSnapshot = {
     storyId,
     components: Array.from(new Set([...primaryKeys, ...Array.from(inheritedMap.keys())])),
+    primaryComponents: primaryKeys,
+    composedComponents: Array.from(new Set([...Array.from(inheritedMap.keys()), ...composedKeys])),
     activeTokens,
     dormantTokens,
     hardcodedRules,
@@ -329,7 +328,7 @@ function buildDiagnosticsSnapshot({
     inspectMode,
     hardcodedOverlay,
     selectedElement,
-    warningCount: tokenWarningCount + hardcodedRules.length,
+    warningCount: actionableTokenCount + primaryHardcodedCount,
   };
 
   return { snapshot, matchedHardcodedList: hardcodedRules };
