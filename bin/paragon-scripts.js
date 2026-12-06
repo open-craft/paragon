@@ -6,6 +6,7 @@ const buildTokensCommand = require('../lib/build-tokens');
 const replaceVariablesCommand = require('../lib/replace-variables');
 const buildScssCommand = require('../lib/build-scss');
 const serveThemeCssCommand = require('../lib/serve-theme-css');
+const { auditTokensCommand } = require('../lib/analyze-tokens');
 const { sendTrackInfo } = require('../lib/utils');
 const versionCommand = require('../lib/version');
 const migrateToOpenEdxScopeCommand = require('../lib/migrate-to-openedx-scope');
@@ -239,6 +240,38 @@ const COMMANDS = {
       },
     ],
   },
+  'audit-tokens': {
+    executor: auditTokensCommand,
+    description: 'Analyzes design token definitions against compiled CSS usage and generates diagnostics.',
+    options: [
+      {
+        name: '-o, --out',
+        description: 'Output file path for the generated token-usage-manifest.json.',
+        defaultValue: '\'\'',
+      },
+      {
+        name: '-c, --component',
+        description: 'Filter the audit report to a specific component name.',
+        defaultValue: '\'\'',
+      },
+      {
+        name: '-f, --format',
+        description: 'Output format for the audit report.',
+        choices: '[text|json]',
+        defaultValue: 'text',
+      },
+      {
+        name: '-t, --themes',
+        description: 'Comma-separated list of theme variants to analyze.',
+        defaultValue: 'light',
+      },
+      {
+        name: '--strict',
+        description: 'Exit with a non-zero status code when unused, no-direct-usage, or hardcoded findings exist.',
+        defaultValue: false,
+      },
+    ],
+  },
   help: {
     executor: (args) => helpCommand(COMMANDS, args),
     parameters: [
@@ -246,7 +279,7 @@ const COMMANDS = {
         name: 'command',
         description: 'Specifies command name.',
         defaultValue: '\'\'',
-        choices: '[install-theme|build-tokens|replace-variables|build-scss|serve-theme-css]',
+        choices: '[install-theme|build-tokens|replace-variables|build-scss|serve-theme-css|audit-tokens]',
         required: false,
       },
     ],

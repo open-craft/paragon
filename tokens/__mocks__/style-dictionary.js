@@ -1,6 +1,7 @@
 const mockStyleDictionaryInstance = {
   cleanAllPlatforms: jest.fn().mockResolvedValue(undefined),
   buildAllPlatforms: jest.fn().mockResolvedValue(undefined),
+  getPlatformTokens: jest.fn().mockResolvedValue({ allTokens: [] }),
 };
 
 const mockStyleDictionary = jest.fn(() => mockStyleDictionaryInstance);
@@ -19,6 +20,7 @@ module.exports = {
     expandTypesMap: {},
   }),
   colorTransform: jest.fn(),
+  getStyleDictionaryUtils: jest.fn().mockResolvedValue({}),
   __mockInstance: mockStyleDictionaryInstance,
   __mockClass: mockStyleDictionary,
 };
