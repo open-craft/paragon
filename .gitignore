@@ -20,3 +20,6 @@ www/public
 
 # Local Netlify folder
 .netlify
+
+# storybook
+storybook/storybook-static

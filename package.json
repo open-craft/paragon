@@ -65,7 +65,9 @@
     "serve-theme-css": "./bin/paragon-scripts.js serve-theme-css --build-dir ./dist --theme-name='Custom Theme Name'",
     "replace-variables-usage-with-css": "./bin/paragon-scripts.js replace-variables -p src -t usage",
     "replace-variables-definition-with-css": "./bin/paragon-scripts.js replace-variables -p src -t definition",
-    "cli:help": "./bin/paragon-scripts.js help"
+    "cli:help": "./bin/paragon-scripts.js help",
+    "storybook": "npm start --workspace=storybook",
+    "storybook:build": "npm run build --workspace=storybook"
   },
   "dependencies": {
     "@popperjs/core": "^2.11.4",
@@ -188,12 +190,14 @@
       "src/index.js",
       "/tests/",
       "/www/",
-      "/dist/"
+      "/dist/",
+      "/storybook/"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/www/",
       "/dist/",
+      "/storybook/",
       "/dependent-usage-analyzer/",
       "/component-generator/"
     ],
@@ -209,7 +213,8 @@
     "component-generator",
     "www",
     "icons",
-    "dependent-usage-analyzer"
+    "dependent-usage-analyzer",
+    "storybook"
   ],
   "overrides": {
     "@testing-library/dom": "9.3.4"
